@@ -42,7 +42,7 @@ not list one for Robinhood Chain and has stopped adding networks. StockGuard fil
 quorum: M independent sentinels post `heartbeat()` every few minutes. A sentinel that goes silent longer
 than `outageThreshold` and then resumes records a recovery. `check()` raises `SEQUENCER_DOWN` while at least
 `quorum` sentinels are unhealthy (silent, or recovered inside the last `sequencerGrace` seconds). One dead
-or malicious sentinel cannot fake or hide an outage. Run one with `npm run sentinel`; the owner registers it
+or malicious sentinel cannot fake or hide an outage. Run one with `cargo run --release --bin sentinel`; the owner registers it
 with `setSentinel(addr, true)` and sets `setQuorum(q, threshold)`. If Chainlink ever ships a feed, set
 `sequencerUptimeFeed` and the contract uses it instead. Milestone 2 adds an L1 sentinel that posts status
 through the Sepolia/Ethereum delayed inbox so the flag flips *during* an outage, not only after.
@@ -80,9 +80,11 @@ StockGuard v2: `0x169197E31D3EE134DFc08d379884eb8B4556b262` · deploy tx
 
 ```
 contracts/   Foundry. StockGuard.sol (registry + check), integrations/ (V3 router wrapper, v4 hook), example GuardedVault, mocks, 22 tests
-keeper/      Node/TS. Robinhood REST + NYSE calendar → updateStatusBatch(); heartbeat timer; HTTP mirror + Telegram alerts
-             src/sentinel.ts — standalone heartbeat-only sentinel for other operators
+keeper/      Rust. Robinhood REST + NYSE calendar → updateStatusBatch(); heartbeat timer; HTTP mirror + Telegram alerts
+             src/bin/sentinel.rs — standalone heartbeat-only sentinel for other operators
+             src/bin/register.rs — owner script that registers assets from registry/*.json
 registry/    Genuine token + feed addresses (built only from official sources)
+legacy/      Frozen TypeScript keeper (keeper-ts/), kept for reference; not built or deployed
 ```
 
 ## Run
@@ -93,12 +95,15 @@ cd contracts && forge test
 forge script script/Deploy.s.sol --rpc-url https://rpc.testnet.chain.robinhood.com --broadcast --private-key $PK
 
 # register assets (owner)
-cd ../keeper && npm i && cp .env.example .env   # fill GUARD_ADDRESS, KEEPER_PRIVATE_KEY
-npx tsx scripts/register.ts ../registry/assets.46630.json
+cd ../keeper && cp .env.example .env   # fill GUARD_ADDRESS, KEEPER_PRIVATE_KEY
+cargo run --release --bin register -- ../registry/assets.46630.json
 
 # keeper (omit KEEPER_PRIVATE_KEY for dry-run; API still serves)
-npm run dev
-curl localhost:8787/check/0xTOKEN?price=18000000000&maxBps=150
+cargo run --release
+curl "localhost:8787/check/0xTOKEN?price=18000000000&maxBps=150"
+
+# tests (NYSE calendar, reason decoding, API parsing)
+cargo test
 ```
 
 Chain IDs: mainnet 4663, testnet 46630. Public RPC: `https://rpc.{mainnet,testnet}.chain.robinhood.com`.

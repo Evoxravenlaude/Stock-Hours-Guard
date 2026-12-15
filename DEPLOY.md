@@ -27,8 +27,8 @@ forge verify-contract <GUARD_ADDR> src/StockGuard.sol:StockGuard \
 
 ## 3. Run the keeper
 ```bash
-cd ../keeper && npm i && cp .env.example .env   # set GUARD_ADDRESS, KEEPER_PRIVATE_KEY (= PK for now)
-npm run dev
+cd ../keeper && cp .env.example .env   # set GUARD_ADDRESS, KEEPER_PRIVATE_KEY (= PK for now)
+cargo run --release
 curl "localhost:8787/check/<NVDA_TOKEN>?price=18000000000&maxBps=150"
 ```
 The keeper reads live halt/tradability from Robinhood's mainnet REST API by symbol, so the
@@ -69,7 +69,7 @@ cast send $GUARD "setSentinel(address,bool)" <sentinel3> true --rpc-url $RPC --p
 cast send $GUARD "setQuorum(uint8,uint32)" 2 900 --rpc-url $RPC --private-key $PK
 cast call $GUARD "sentinelState()(uint256,uint256)" --rpc-url $RPC
 ```
-Run `npm run sentinel` on each extra machine with its own `SENTINEL_PRIVATE_KEY` (a second Railway
+Run `cargo run --release --bin sentinel` on each extra machine with its own `SENTINEL_PRIVATE_KEY` (a second Railway
 service works). Two sentinels on different hosts plus the keeper gives a 2-of-3 quorum.
 
 ## v2 Deployment (sentinel quorum)
