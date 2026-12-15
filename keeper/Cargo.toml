@@ -1,0 +1,34 @@
+[package]
+name = "stock-hours-guard-keeper"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+default-run = "keeper"
+
+[lib]
+name = "keeper"
+path = "src/lib.rs"
+
+[[bin]]
+name = "keeper"
+path = "src/main.rs"
+
+[dependencies]
+alloy = { version = "2.8", default-features = false, features = ["std", "contract", "providers", "provider-http", "signer-local", "sol-types", "reqwest-rustls-tls"] }
+anyhow = "1"
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+chrono-tz = { version = "0.10", default-features = false }
+dotenvy = "0.15"
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+socket2 = "0.6"
+tokio = { version = "1", features = ["rt", "macros", "time", "net", "signal", "sync"] }
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = true
